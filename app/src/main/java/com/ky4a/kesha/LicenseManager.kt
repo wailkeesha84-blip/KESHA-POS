@@ -10,7 +10,7 @@ object LicenseConfig {
     const val ENFORCE_LICENSE = false
     const val TRIAL_DAYS = 60
     const val LIFETIME_DATE = "9999-12-31"
-    private const val HMAC_SECRET = "KESHA_POS_OFFLINE_SECRET_V1"
+    const val HMAC_SECRET = "KESHA_POS_OFFLINE_SECRET_V1"
 }
 
 data class LicenseStatus(
