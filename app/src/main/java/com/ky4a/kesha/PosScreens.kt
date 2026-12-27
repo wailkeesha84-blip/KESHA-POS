@@ -222,12 +222,42 @@ fun PosSettingsTab(
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit
 ) {
+    var status by remember { mutableStateOf(license.checkStatus()) }
+    var expiryInput by remember { mutableStateOf(LicenseConfig.LIFETIME_DATE) }
+    var codeInput by remember { mutableStateOf("") }
+    var licenseMsg by remember { mutableStateOf("") }
+
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("الترخيص الأوفلاين", fontWeight = FontWeight.Bold)
-                Text("الحالة: ${license.statusText()}")
-                Text("معرف الجهاز: ${license.deviceId()}")
+                Text("الحالة: ${status.message}")
+                Text("معرف الجهاز: ${status.deviceId}")
+                Text("المتبقي: ${status.daysRemaining} يوم | فواتير: ${status.invoiceCount} | أصناف: ${status.productCount}")
+
+                OutlinedTextField(
+                    value = expiryInput,
+                    onValueChange = { expiryInput = it },
+                    label = { Text("تاريخ الانتهاء (YYYY-MM-DD)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = codeInput,
+                    onValueChange = { codeInput = it },
+                    label = { Text("كود التفعيل") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    onClick = {
+                        val ok = license.activate(expiryInput, codeInput)
+                        status = license.checkStatus()
+                        licenseMsg = if (ok) "تم تفعيل الترخيص بنجاح" else "كود التفعيل غير صحيح"
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("تفعيل الترخيص") }
+                if (licenseMsg.isNotBlank()) Text(licenseMsg)
             }
         }
         Card(Modifier.fillMaxWidth()) {
